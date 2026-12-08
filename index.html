@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>投稿センター</title>
+<meta name="theme-color" content="#2563eb">
+<link rel="manifest" href='data:application/manifest+json,{"name":"投稿センター","short_name":"投稿センター","display":"standalone","start_url":".","background_color":"%23ffffff","theme_color":"%232563eb","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2722%27 fill=%27%232563eb%27/%3E%3Ctext x=%2750%27 y=%2768%27 font-size=%2752%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27sans-serif%27 font-weight=%27bold%27%3E%E6%8A%95%3C/text%3E%3C/svg%3E","sizes":"any","type":"image/svg+xml"}]}'>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232563eb'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3E%E6%8A%95%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+--bg:#f4f6fa; --card:#ffffff; --text:#1a2233; --muted:#667085; --border:#dde3ec;
+--accent:#2563eb; --accent-text:#ffffff; --warn-bg:#fff4e0; --warn-border:#f0a832; --warn-text:#8a5a00;
+--ok:#12805c; --sub-btn:#eef2f8;
+}
+@media (prefers-color-scheme: dark){
+:root{
+--bg:#10141c; --card:#1a2130; --text:#e8ecf3; --muted:#98a2b3; --border:#2c3648;
+--accent:#3b82f6; --warn-bg:#3a2c10; --warn-border:#b57f1e; --warn-text:#ffd58a;
+--ok:#2fbf8f; --sub-btn:#232c3f;
+}
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+body{margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; font-size:16px; line-height:1.55;}
+header{position:sticky; top:0; z-index:10; background:var(--accent); color:#fff; padding:14px 16px calc(12px + env(safe-area-inset-top,0px)*0); padding-top:calc(12px + env(safe-area-inset-top,0px));}
+header h1{margin:0; font-size:20px; font-weight:700;}
+header p{margin:2px 0 0; font-size:13px; opacity:.85;}
+main{max-width:640px; margin:0 auto; padding:12px 12px 40px;}
+h2.section{font-size:15px; margin:22px 4px 10px; color:var(--muted); letter-spacing:.04em;}
+h2.section.count{color:var(--accent); font-weight:700;}
+.card{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:12px;}
+.card.done{opacity:.45;}
+.card.meta{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:8px;}
+.badge{font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; border:1px solid var(--border); color:var(--muted);}
+.badge.platform{color:var(--accent); border-color:var(--accent);}
+.badge.wait{color:#b45309; border-color:#b45309;}
+.badge.doneb{color:var(--ok); border-color:var(--ok);}
+.card h3{margin:0 0 6px; font-size:16px; line-height:1.45;}
+.card.body{font-size:14px; color:var(--text); white-space:pre-wrap; word-break:break-word; background:var(--sub-btn); border-radius:10px; padding:10px 12px; margin:8px 0;}
+.card.body.lbl{font-size:11px; font-weight:700; color:var(--muted); display:block; margin-bottom:4px;}
+.warn{background:var(--warn-bg); border:1px solid var(--warn-border); color:var(--warn-text); border-radius:10px; padding:10px 12px; font-size:14px; font-weight:600; margin:8px 0;}
+.btns{display:flex; flex-direction:column; gap:8px; margin-top:10px;}
+button,a.btn{display:block; width:100%; text-align:center; text-decoration:none; border:none; border-radius:12px; padding:15px 12px; font-size:17px; font-weight:700; cursor:pointer; min-height:54px;}
+.btn-post{background:var(--accent); color:var(--accent-text);}
+.btn-post.disabled{background:var(--sub-btn); color:var(--muted); pointer-events:none;}
+.btn-approve{background:#fff; color:var(--accent); border:2px solid var(--accent);}
+@media (prefers-color-scheme: dark){.btn-approve{background:transparent;}}
+.btn-approve.approved{background:var(--sub-btn); color:var(--ok); border-color:var(--ok);}
+.btn-copy{background:var(--sub-btn); color:var(--text); font-size:15px; min-height:48px; padding:12px;}
+.btn-done{background:transparent; color:var(--muted); font-size:14px; min-height:44px; padding:10px; font-weight:600;}
+.btn-done.undo{color:var(--accent);}
+.empty{color:var(--muted); text-align:center; padding:18px 0; font-size:14px;}
+.toast{position:fixed; left:50%; bottom:28px; transform:translateX(-50%) translateY(20px); background:#222; color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; opacity:0; transition:.25s; pointer-events:none; z-index:50;}
+.toast.show{opacity:.94; transform:translateX(-50%) translateY(0);}
+footer{color:var(--muted); font-size:12px; text-align:center; padding:0 16px 30px;}
+</style>
+</head>
+<body>
+<header>
+<h1>投稿センター</h1>
+<p>選んで、飛んで、投稿ボタンを押すだけ</p>
+</header>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+<footer>状態（承認・投稿済み）はこの端末に保存されます</footer>
+
+<script>
+"use strict";
+/* ============================================================
+データ部：項目の追加・差し替えはこの POSTS 配列だけを編集する
+platform: "note" | "threads-meylopa" | "threads-stock"
+note項目: url（編集画面）, warning（注意事項）
+threads項目: post1（1投目）, post2（2投目・任意）
+today: true の項目が「今日の投稿」に並ぶ
+============================================================ */
+const POSTS = [
+{
+id: "note-car7",
+platform: "note",
+platformLabel: "note",
+badge: "公開待ち",
+today: true,
+title: "所有・カーシェア・レンタカーを19問で比較するCAR-7",
+url: "https://editor.note.com/notes/n1113f6f8d4fa/edit/",
+warning: "公開設定で価格が980円になっているか確認してから投稿（下書きには価格が保存されず、初期値に戻っている場合があります）"
+},
+{
+id: "note-r13",
+platform: "note",
+platformLabel: "note",
+badge: "公開待ち",
+today: true,
+title: "【Excel付】住宅ローン金利は予想しない。「何％までなら耐えられるか」を決める方法",
+url: "https://note.com/notes",
+warning: "価格980円を確認。公開が12/18以降なら、日銀会合の結果を再確認してから投稿"
+},
+  /* ---------- Threads・メイロパ 承認待ち ---------- */
+  {
+    id: "meylopa-1",
+    platform: "threads-meylopa",
+    platformLabel: "Threads・メイロパ",
+    badge: "承認待ち",
+    no: 1,
+    title: "境界家庭の精算。費用最安と適合度トップが割れる分かれ目",
+    post1: `駐車場は月8,000円、車の利用は月7回、カーシェアは徒歩5分。子ども用品を積むことがある家庭で計算しました。
+年間の費用は、カーシェア303,840円、所有743,737円、レンタカー813,216円。
+最安はカーシェア。でも結論は、ここで終わりませんでした。`,
+    post2: `生活適合度（CAR-7の7軸採点）では、所有が4.0点でトップでした。送迎の可能性と、荷物の常備が効いています。
+差額は年439,897円。つまりこの家庭の本当の問いは「月約36,658円を、送迎と急用への即時対応に払うか」でした。
+利用頻度が増えれば費用差は縮みます。何が変われば結論が逆転するかまで含めて判断するのが、CAR-7という診断の形です。`
+  },
+  {
+    id: "meylopa-3",
+    platform: "threads-meylopa",
+    platformLabel: "Threads・メイロパ",
+    badge: "承認待ち",
+    no: 3,
+    title: "駐車場代が結論を逆転させる条件",
+    post1: `駐車場代は、車の判断を静かに決めています。
+月25,000円の家庭では、所有の年間費用は772,700円。そのうち駐車場だけで年300,000円です。
+一方、自宅駐車場が無料の家庭では、所有の年間費用は713,770円まで下がります。`,
+    post2: `同じ車・同じ使い方でも、駐車場代だけで「買う／買わない」の結論は逆転します。
+だから車の比較は、車両価格の前に「固定費の内訳」を並べるのが先です。
+あなたの家計では、駐車場代は年にいくらですか。まずそこから計算が始まります。`
+  },
+  {
+    id: "meylopa-11",
+    platform: "threads-meylopa",
+    platformLabel: "Threads・メイロパ",
+    badge: "承認待ち",
+    no: 11,
+    title: "金利が上がると家計残額はどう動くか",
+    post1: `金利が1.0％から1.5％に上がると、月の家計はどうなるか。
+残高3,000万円・残30年・毎月返済96,492円、手取り43万円のサンプル世帯で計算しました。
+家計に残るお金は、33,508円から25,490円に減ります。`,
+    post2: `減るのは8,018円。でもこの世帯が「守りたい」と決めた月間余力は3万円でした。
+25,490円は、その目標を4,510円割ります。赤字ではない。でも目標は崩れる。
+大事なのは金利の予測ではなく、「何％で自分の目標が崩れるか」を先に知ることです。そのラインを出すのが、住宅ローン金利上昇耐性診断です。`
+  },
+  {
+    id: "meylopa-12",
+    platform: "threads-meylopa",
+    platformLabel: "Threads・メイロパ",
+    badge: "承認待ち",
+    no: 12,
+    title: "125％ルールは「安全の証明」ではない",
+    post1: `125％ルールは、返済額の急増を抑える仕組みです。
+でも、負担そのものを消す仕組みではありません。
+サンプル世帯では金利3.0％のとき、理論上の返済額ではなく、上限の120,615円が適用されました。`,
+    post2: `返済額が上限で止まる間、差額分の負担は先送りされます。元金の減りが遅くなる形で。
+だから125％上限が作動したら、「安全だった」ではなく「先送りの扱いを銀行に確認する」場面です。
+仕組みを味方にするには、まず作動したかどうかを知ることが先です。`
+  },
+  {
+    id: "meylopa-14",
+    platform: "threads-meylopa",
+    platformLabel: "Threads・メイロパ",
+    badge: "承認待ち",
+    no: 14,
+    title: "変動金利で、返済額がまだ変わっていない人へ",
+    post1: `変動金利で借りていて、返済額がまだ変わっていない人へ。
+変わっていないのは、影響がないからではありません。金利の見直しと返済額の見直しには、時間差があるからです。`,
+    post2: `確認する手順は3つです。
+①返済予定表で「次回見直しまで何か月か」を確認する
+②見直し時に適用される金利の決まり方（基準金利と優遇幅）を契約書で確認する
+③上がった場合の返済額で、家計に残るお金を計算する
+この3つが分かれば、金利ニュースに振り回されずに済みます。`
+  },
+  {
+    id: "meylopa-8",
+    platform: "threads-meylopa",
+    platformLabel: "Threads・メイロパ",
+    badge: "承認待ち",
+    no: 8,
+    title: "車の比較が「月々の支払い額」で語られるのはなぜか（No.9と連結）",
+    post1: `車の広告は、なぜ「月々○万円」ばかり見せるのでしょうか。
+月々の支払いは、総額から目をそらす一番簡単な方法だからです。
+同じ車でも、金利と年数で総支払額は大きく変わります。`,
+    post2: `比べるべきは月額ではなく、3つの総額です。買う場合の総額、カーシェアの年間総額、レンタカーの年間総額。
+次回、この3つを「同じ条件」で揃える手順を出します。月額の印象と、総額の結論が違うことは珍しくありません。`
+  },
+  {
+    id: "meylopa-9",
+    platform: "threads-meylopa",
+    platformLabel: "Threads・メイロパ",
+    badge: "承認待ち",
+    no: 9,
+    title: "3つの選択肢の年間費用を同じ条件で揃える手順（No.8の続き）",
+    post1: `前回の続きです。車の3つの選択肢を比べる手順は、この3つです。
+①使い方を「回数×時間×距離」に分ける
+②3つの選択肢を年間費用に直す
+③費用の最安と、生活に合う方を分けて比べる`,
+    post2: `よくある間違いは、月額のローンと1回のカーシェア料金を直接比べることです。単位が違うものは比べられません。
+③で最安と適合が割れたら、その差額が「利便性に払う金額」です。高いか安いかは、家庭ごとに判断が分かれます。
+この手順を自動でやる道具がCAR-7です。`
+  },
+  {
+    id: "meylopa-23",
+    platform: "threads-meylopa",
+    platformLabel: "Threads・メイロパ",
+    badge: "承認待ち",
+    no: 23,
+    title: "ふるさと納税の上限は「年収だけ」では決まらない",
+    warning: "投稿時に「制度は2026年時点の仕組み」である旨の注記が本文に含まれているか確認",
+    post1: `ふるさと納税の上限額、年収だけで決めていませんか。
+上限は「所得税と住民税からいくら控除できるか」で決まります。
+住宅ローン控除で住民税がすでに引かれている家庭では、その分だけ上限が下がります。`,
+    post2: `つまり順番はこうです。年収→控除の総量→住宅ローン控除などで先に使われた分→ふるさと納税に残る分。
+年収だけの早見表で決めると、自己負担2,000円を超える部分が出ることがあります。
+上限は「年収の関数」ではなく「控除の残りの関数」です。（制度は2026年時点の仕組みで書いています）`
+  },
+  {
+    id: "meylopa-25",
+    platform: "threads-meylopa",
+    platformLabel: "Threads・メイロパ",
+    badge: "承認待ち",
+    no: 25,
+    title: "スーパーの10円と、サブスクの1,000円",
+    post1: `スーパーでは10円安い方を買うのに、毎月1,000円のサブスクはなんとなく払い続けている。
+この矛盾、実は金額の見え方の差です。
+10円は「その場で」見えますが、1,000円は月額表示で小さく見えます。`,
+    post2: `年額に直すと、サブスクは12,000円。スーパーの10円の節約を1,200回分です。
+節約の効果は「1回の金額×回数」で決まります。固定費は回数が自動で12回（毎月）になる分、見直しの効果が積み上がります。
+まず固定費を1つ、年額に直してみてください。`
+  },
+  {
+    id: "meylopa-29",
+    platform: "threads-meylopa",
+    platformLabel: "Threads・メイロパ",
+    badge: "承認待ち",
+    no: 29,
+    title: "あなたの家計で一番大きい固定費は？（参加型）",
+    post1: `家計の固定費、いちばん大きいのは何ですか。
+答える前に、見方を1つ置きます。固定費は月額ではなく年額で比べると、順番が変わります。
+月3,000円のサブスクは年36,000円。月500円の手数料は年6,000円です。`,
+    post2: `大きい順に並べると、見直しの優先順位がそのまま決まります。
+あなたの家計で、年額いちばん大きい固定費は何でしたか。理由も添えてもらえると、他の家庭の参考になります。
+考えるきっかけになれば、それで十分です。`
+  },
+  /* ---------- Threads・日本株レポート 承認待ち ---------- */
+  {
+    id: "stock-1",
+    platform: "threads-stock",
+    platformLabel: "Threads・日本株レポート",
+    badge: "承認待ち",
+    no: 1,
+    title: "暴落日に配当株を買う判断は「下がった理由」で決める",
+    post1: `日経平均が大きく下がった日。
+『配当株の仕込み時だ』という投稿が増えます。
+
+でも、その言い方には一つだけ危ないところがあります。
+下がった理由が市場全体なのか、その会社自身なのかで、意味が真逆になるからです。`,
+    post2: `市場全体が下がっているだけなら、その会社の稼ぐ力は変わっていません。
+
+でも会社自身の決算や減配が理由なら、株価が下がって利回りが上がって見えるのは『安くなった』のではなく『危なくなった』サインです。
+
+暴落日に見るべきは株価ではなく、直近の決算と配当予想が変わっていないか。
+結論：暴落は理由を確認してから動く。それが配当投資の守り方です。`
+  },
+  {
+    id: "stock-2",
+    platform: "threads-stock",
+    platformLabel: "Threads・日本株レポート",
+    badge: "承認待ち",
+    no: 2,
+    title: "減配しにくい会社を見分ける5つのチェック",
+    post1: `減配しにくい会社を見分けるチェックは、この5つです。
+
+□ 過去10年で減配していない
+□ 配当性向が30〜60%の範囲
+□ 自己資本比率が40%以上
+□ フリーキャッシュフローが配当総額を上回る
+□ 増配か維持を方針として公表している`,
+    post2: `よくあるミスは、利回りの高さだけで選ぶこと。
+
+利回りが高くても、利益のほとんどを配当に回している会社は、業績が少し悪化しただけで減配します。
+
+5つのうち3つ以上当てはまらない会社は、利回りが高くても候補から外す。
+これが私の基準です。`
+  },
+  {
+    id: "stock-4",
+    platform: "threads-stock",
+    platformLabel: "Threads・日本株レポート",
+    badge: "承認待ち",
+    no: 4,
+    title: "年間配当は銘柄選びの前に「設計」で決まる",
+    post1: `年間配当は、銘柄選びの前に『設計』で決まります。
+
+目標金額から逆算する手順はこの3つです。
+① 目標の年間配当を決める
+② 必要な元本を利回りで割り戻す
+③ 減配チェックを通った銘柄に分けて買う`,
+    post2: `計算例です。目標が年間12万円、想定利回り3%なら、必要な元本は約400万円。
+
+大事なのは②の利回りを欲張らないこと。4〜5%で計算すると、減配リスクの高い銘柄に寄ってしまいます。
+
+③では1銘柄に集中させず、業種を分ける。
+順番は『目標→元本→銘柄』。逆から始めると続きません。`
+  },
+  {
+    id: "stock-5",
+    platform: "threads-stock",
+    platformLabel: "Threads・日本株レポート",
+    badge: "承認待ち",
+    no: 5,
+    title: "高配当ETFか、日本の個別株か",
+    post1: `高配当ETFを買えば、日本の個別株は要らない。
+最近よく見る意見ですが、私は半分だけ賛成です。`,
+    post2: `ETFは『選ぶ手間がない』代わりに『中身を選べない』。
+減配した会社も、財務の弱い会社も、まとめて持ち続けることになります。
+
+個別株は逆で、手間はかかりますが、減配チェックを通った会社だけに絞れます。
+
+結論：手間をかけたくない人はETF、配当の質にこだわる人は個別株。
+あなたはどっち派ですか？`
+  },
+  {
+    id: "stock-7",
+    platform: "threads-stock",
+    platformLabel: "Threads・日本株レポート",
+    badge: "承認待ち",
+    no: 7,
+    title: "NISAの次に個別株を勉強する人の最初の3手順",
+    post1: `NISAの積立は始めた。次に個別株を勉強したい人へ。
+最初にやることは、銘柄探しではありません。`,
+    post2: `手順はこの3つです。
+① 好きな会社・よく使う会社の決算短信を開く
+② 売上と利益が増えているかだけ確認する
+③ 配当金と配当性向を見る
+
+いきなり買う必要はありません。
+『1社の決算を5分で読める』が最初のゴールです。
+ここから配当株の見分け方が始まります。`
+  },
+  {
+    id: "stock-9",
+    platform: "threads-stock",
+    platformLabel: "Threads・日本株レポート",
+    badge: "承認待ち",
+    no: 9,
+    title: "配当利回り5%超えの罠",
+    post1: `配当利回り5%超えの銘柄を、利回りだけで買っている人。
+その高利回り、株価が下がった結果かもしれません。`,
+    post2: `買う前に確認する3点です。
+□ 減配の発表がないか
+□ 配当性向が100%を超えていないか
+□ 利益が減り続けていないか
+
+利回りは『配当÷株価』。株価が下がれば自動的に上がります。
+高い利回りは割安の証明ではなく、確認の合図です。`
+  },
+  {
+    id: "stock-18",
+    platform: "threads-stock",
+    platformLabel: "Threads・日本株レポート",
+    badge: "承認待ち",
+    no: 18,
+    title: "決算短信を5分で読む3か所",
+    post1: `決算短信、全部読まなくて大丈夫です。
+私が最初に見るのは3か所だけ。5分で終わります。`,
+    post2: `① 1ページ目の売上高と営業利益（前年比）
+② 配当予想の修正があるか
+③ 通期予想の修正があるか
+
+この3つで『会社の調子』と『配当の安全度』の方向が分かります。
+詳しい分析はその後で十分です。
+
+まず5分、1社の短信を開いてみてください。`
+  },
+  {
+    id: "stock-25",
+    platform: "threads-stock",
+    platformLabel: "Threads・日本株レポート",
+    badge: "承認待ち",
+    no: 25,
+    title: "「高配当株は買って放置でいい」はなぜ危ないか（No.26と連結・前編）",
+    post1: `『高配当株は買って放置でいい』
+なぜこの言い方がなくならないのか、考えたことがありますか。`,
+    post2: `放置でいいのは、買う前のチェックが終わっている場合だけです。
+
+配当は会社の利益から出ます。利益が変われば、配当も変わります。
+つまり放置できるのは『買った後も決算ごとに確認する人』だけ。
+
+次回、決算ごとに確認する3項目をまとめます。`
+  },
+  {
+    id: "stock-26",
+    platform: "threads-stock",
+    platformLabel: "Threads・日本株レポート",
+    badge: "承認待ち",
+    no: 26,
+    title: "決算ごとに確認する3項目（No.25の続き・後編）",
+    post1: `前回の続きです。
+高配当株を『放置できる状態』にするために、決算ごとに確認する3項目。`,
+    post2: `① 配当予想が下がっていないか
+② 配当性向が上がりすぎていないか
+③ 利益予想の下方修正がないか
+
+3つとも無事なら、何もしなくていい。
+1つでも引っかかったら、その銘柄だけ理由を調べる。
+
+確認は1銘柄3分。これで放置が『管理』に変わります。`
+  },
+  {
+    id: "stock-29",
+    platform: "threads-stock",
+    platformLabel: "Threads・日本株レポート",
+    badge: "承認待ち",
+    no: 29,
+    title: "「朝は追わない」をThreads内で完結させる",
+    post1: `寄り付きで株を追うな、と私はよく書きます。
+理由はシンプルで、朝一番の値動きは『情報』より『感情』で動くからです。`,
+    post2: `寄り付き直後は、夜の間のニュースに反応した売買が一気に集中します。
+配当目的の長期投資に、その瞬間の価格で買う理由はありません。
+
+最初の30分の値動きを見てから判断しても、配当株の条件はほとんど変わりません。
+
+結論：朝は追わない。確認する時間に使う。`
+  }
+];
+
+/* ============================================================
+   描画部：状態は localStorage に保存（端末ごと）
+   ============================================================ */
+const LS_KEY = "touko-center-state-v1";
+let state = { done: {}, approved: {} };
+try {
+  const raw = localStorage.getItem(LS_KEY);
+  if (raw) state = Object.assign(state, JSON.parse(raw));
+} catch (e) { /* 保存データが壊れていたら初期状態で続行 */ }
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
+
+const SECTIONS = [
+  { key: "today", label: "今日の投稿", filter: p => !!p.today },
+  { key: "note", label: "note", filter: p => p.platform === "note" },
+  { key: "threads-meylopa", label: "Threads・メイロパ", filter: p => p.platform === "threads-meylopa" },
+  { key: "threads-stock", label: "Threads・日本株レポート", filter: p => p.platform === "threads-stock" }
+];
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function intentURL(p) {
+  return "https://www.threads.net/intent/post?text=" + encodeURIComponent(p.post1);
+}
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+function cardHTML(p) {
+  const done = !!state.done[p.id];
+  const approved = !!state.approved[p.id];
+  const isThreads = p.platform !== "note";
+  let h = "";
+  h += '<article class="card' + (done ? " done" : "") + '">';
+  h += '<div class="meta">';
+  h += '<span class="badge platform">' + esc(p.platformLabel) + "</span>";
+  if (done) h += '<span class="badge doneb">投稿済み</span>';
+  else h += '<span class="badge wait">' + esc(p.badge) + "</span>";
+  if (isThreads) h += '<span class="badge">No.' + p.no + "</span>";
+  h += "</div>";
+  h += "<h3>" + esc(p.title) + "</h3>";
+  if (isThreads) {
+    h += '<div class="body"><span class="lbl">1投目（投稿ボタンで自動入力）</span>' + esc(p.post1) + "</div>";
+    if (p.post2) h += '<div class="body"><span class="lbl">2投目（コピーして返信で繋げる）</span>' + esc(p.post2) + "</div>";
+  }
+  if (p.warning) h += '<div class="warn">⚠ ' + esc(p.warning) + "</div>";
+  h += '<div class="btns">';
+  if (isThreads && !done) {
+    if (approved) {
+      h += '<button class="btn-approve approved" data-act="unapprove" data-id="' + p.id + '">✓ 承認済み（タップで取り消し）</button>';
+      h += '<a class="btn btn-post" target="_blank" rel="noopener" href="' + esc(intentURL(p)) + '">投稿する</a>';
+    } else {
+      h += '<button class="btn-approve" data-act="approve" data-id="' + p.id + '">内容を確認したらタップで承認</button>';
+      h += '<span class="btn btn-post disabled">投稿する（承認後に有効）</span>';
+    }
+    if (p.post2) h += '<button class="btn-copy" data-act="copy2" data-id="' + p.id + '">2投目をコピー</button>';
+  }
+  if (!isThreads && !done) {
+    h += '<a class="btn btn-post" target="_blank" rel="noopener" href="' + esc(p.url) + '">投稿する（編集画面を開く）</a>';
+  }
+  if (done) h += '<button class="btn-done undo" data-act="undone" data-id="' + p.id + '">元に戻す</button>';
+  else h += '<button class="btn-done" data-act="done" data-id="' + p.id + '">投稿済みにする</button>';
+  h += "</div></article>";
+  return h;
+}
+
+function render() {
+  const app = document.getElementById("app");
+  let h = "";
+  for (const sec of SECTIONS) {
+    const items = POSTS.filter(sec.filter);
+    if (!items.length) continue;
+    const sorted = items.slice().sort((a, b) => (state.done[a.id] ? 1 : 0) - (state.done[b.id] ? 1 : 0));
+    const remaining = items.filter(p => !state.done[p.id]).length;
+    h += '<h2 class="section">' + esc(sec.label) + '　<span class="count">残り ' + remaining + " / " + items.length + "</span></h2>";
+    for (const p of sorted) h += cardHTML(p);
+  }
+  app.innerHTML = h;
+}
+
+document.getElementById("app").addEventListener("click", async (ev) => {
+  const el = ev.target.closest("[data-act]");
+  if (!el) return;
+  const id = el.getAttribute("data-id");
+  const act = el.getAttribute("data-act");
+  const p = POSTS.find(x => x.id === id);
+  if (act === "approve") { state.approved[id] = true; save(); render(); toast("承認しました"); }
+  else if (act === "unapprove") { delete state.approved[id]; save(); render(); }
+  else if (act === "done") { state.done[id] = true; save(); render(); toast("投稿済みにしました"); }
+  else if (act === "undone") { delete state.done[id]; save(); render(); }
+  else if (act === "copy2" && p && p.post2) {
+    try { await navigator.clipboard.writeText(p.post2); toast("2投目をコピーしました"); }
+    catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = p.post2; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); toast("2投目をコピーしました"); }
+      catch (e2) { toast("コピーに失敗しました"); }
+      ta.remove();
+    }
+  }
+});
+
+render();
+</script>
+</body>
+</html>
